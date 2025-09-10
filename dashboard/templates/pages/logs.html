@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="content-body">
+    <h2>Logs</h2>
+    <div class="input-group mb-3" style="max-width:480px;">
+      <span class="input-group-text">Build ID</span>
+      <input id="buildIdInput" class="form-control" placeholder="e.g. 1">
+      <button class="btn btn-outline-secondary" id="btnOpen">Open</button>
+    </div>
+    {% include "partials/logs_modal.html" %}
+  </div>
+  <script>
+    document.getElementById('btnOpen').onclick = function(){
+      const id = document.getElementById('buildIdInput').value.trim();
+      if (!id) return;
+      window.openLogsModal(parseInt(id));
+    };
+  </script>
+{% endblock %}
+

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="history-item">
+  <div class="history-avatar">K</div>
+  <div class="history-content">
+    <div class="history-header">
+      <span class="history-user">kyiithelord</span>
+      <span class="history-time">5 hours ago</span>
+    </div>
+    <div class="history-commits">
+      <div class="commit-item">
+        <span>→</span>
+        <span>Merge pull request #2 from kyiithelord/dev_thetzin</span>
+        <span class="commit-hash">990e251e</span>
+      </div>
+      <div class="commit-item">
+        <span>→</span>
+        <span>simple unit test</span>
+        <span class="commit-hash">07e962ed</span>
+      </div>
+    </div>
+    <div class="history-actions">
+      <div class="status-badge">
+        <span>✓</span>
+        <span>Test: Success</span>
+      </div>
+      <a href="{{ odoo_url }}" class="connect-btn" target="_blank">CONNECT</a>
+    </div>
+  </div>
+</div>
+
+<div class="history-item">
+  <div class="history-avatar">K</div>
+  <div class="history-content">
+    <div class="history-header">
+      <span class="history-user">kyiithelord</span>
+      <span class="history-time">6 hours ago</span>
+    </div>
+    <div class="history-commits">
+      <div class="commit-item">
+        <span>→</span>
+        <span>Merge pull request #1 from kyiithelord/dev_thetzin</span>
+        <span class="commit-hash">5548412e</span>
+      </div>
+      <div class="commit-item">
+        <span>→</span>
+        <span>Initial commit of simple module</span>
+        <span class="commit-hash">1067497a</span>
+      </div>
+    </div>
+    <div class="history-actions">
+      <div class="status-badge">
+        <span>✓</span>
+        <span>Test: Success</span>
+      </div>
+      <a href="{{ odoo_url }}" class="connect-btn" target="_blank">CONNECT</a>
+    </div>
+  </div>
+</div>
+
+<div class="history-item">
+  <div class="history-avatar">W</div>
+  <div class="history-content">
+    <div class="history-header">
+      <span class="history-user">web-flow</span>
+      <span class="history-time">7 hours ago</span>
+    </div>
+    <div class="history-commits">
+      <div class="commit-item">
+        <span>→</span>
+        <span>Initial commit</span>
+        <span class="commit-hash">223fe3b8</span>
+      </div>
+    </div>
+    <div class="history-actions">
+      <div class="status-badge">
+        <span>✓</span>
+        <span>Test: Success</span>
+      </div>
+      <a href="{{ odoo_url }}" class="connect-btn" target="_blank">CONNECT</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

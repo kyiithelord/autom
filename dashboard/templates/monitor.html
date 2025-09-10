@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>System Monitor</h2>
+    <p>Monitor your Odoo instance performance and health</p>
+  </div>
+  
+  <div class="monitor-stats">
+    <div class="stat-card">
+      <div class="stat-icon">🖥️</div>
+      <div class="stat-content">
+        <div class="stat-number">Running</div>
+        <div class="stat-label">System Status</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💾</div>
+      <div class="stat-content">
+        <div class="stat-number">2.1GB</div>
+        <div class="stat-label">Memory Usage</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-content">
+        <div class="stat-number">15%</div>
+        <div class="stat-label">CPU Usage</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💿</div>
+      <div class="stat-content">
+        <div class="stat-number">45%</div>
+        <div class="stat-label">Disk Usage</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="monitor-charts">
+    <div class="chart-container">
+      <h3>Response Time</h3>
+      <div class="chart-placeholder">
+        <p>📊 Response time chart would be displayed here</p>
+        <p>Average: 120ms | Peak: 450ms</p>
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <h3>Active Users</h3>
+      <div class="chart-placeholder">
+        <p>👥 User activity chart would be displayed here</p>
+        <p>Current: 1 user | Peak today: 3 users</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="monitor-logs">
+    <h3>Recent Activity</h3>
+    <div class="log-list">
+      <div class="log-item">
+        <span class="log-time">15:30</span>
+        <span class="log-level info">INFO</span>
+        <span class="log-message">User login successful</span>
+      </div>
+      <div class="log-item">
+        <span class="log-time">15:25</span>
+        <span class="log-level success">SUCCESS</span>
+        <span class="log-message">Module 'base' loaded successfully</span>
+      </div>
+      <div class="log-item">
+        <span class="log-time">15:20</span>
+        <span class="log-level info">INFO</span>
+        <span class="log-message">Database connection established</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

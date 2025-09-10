@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odoo Platform Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .project-card {
+            transition: transform 0.2s;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+        }
+        .status-badge {
+            font-size: 0.8em;
+        }
+        .build-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .status-success { background-color: #28a745; }
+        .status-failed { background-color: #dc3545; }
+        .status-building { background-color: #ffc107; }
+        .status-stopped { background-color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4 class="text-white">
+                            <i class="fas fa-cube me-2"></i>
+                            Odoo Platform
+                        </h4>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="#" onclick="showSection('dashboard')">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showSection('projects')">
+                                <i class="fas fa-project-diagram me-2"></i>
+                                Projects
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showSection('builds')">
+                                <i class="fas fa-hammer me-2"></i>
+                                Builds
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showSection('deployments')">
+                                <i class="fas fa-rocket me-2"></i>
+                                Deployments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#" onclick="showSection('settings')">
+                                <i class="fas fa-cog me-2"></i>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <!-- Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2" id="page-title">Dashboard</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshData()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="showNewProjectModal()">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard-section">
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Total Projects</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-projects">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                Active Builds</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="active-builds">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-hammer fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                Running Instances</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="running-instances">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-server fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                Failed Builds</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="failed-builds">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Recent Builds</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recent-builds">
+                                        <div class="text-center">
+                                            <div class="spinner-border" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-primary" onclick="showNewProjectModal()">
+                                            <i class="fas fa-plus me-2"></i>New Project
+                                        </button>
+                                        <button class="btn btn-outline-primary" onclick="showSection('builds')">
+                                            <i class="fas fa-hammer me-2"></i>View All Builds
+                                        </button>
+                                        <button class="btn btn-outline-success" onclick="showSection('deployments')">
+                                            <i class="fas fa-rocket me-2"></i>Deployments
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Section -->
+                <div id="projects-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Projects</h2>
+                        <button class="btn btn-primary" onclick="showNewProjectModal()">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                    </div>
+                    <div id="projects-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Builds Section -->
+                <div id="builds-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Builds</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary" onclick="refreshBuilds()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div id="builds-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployments Section -->
+                <div id="deployments-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Deployments</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary" onclick="refreshDeployments()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div id="deployments-list">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings-section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Platform Configuration</h5>
+                            <p class="card-text">Configure your Odoo platform settings here.</p>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Settings configuration will be available in future updates.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal fade" id="newProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newProjectForm">
+                        <div class="mb-3">
+                            <label for="projectName" class="form-label">Project Name</label>
+                            <input type="text" class="form-control" id="projectName" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="autoCreateRepo" checked>
+                            <label class="form-check-label" for="autoCreateRepo">Auto-create GitHub repository</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="projectDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="projectDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="repositoryUrl" class="form-label">Repository URL</label>
+                            <input type="url" class="form-control" id="repositoryUrl" placeholder="https://github.com/owner/repo.git">
+                            <small class="text-muted">Optional if auto-create is enabled</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createProject()">Create Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Details Modal -->
+    <div class="modal fade" id="projectDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Project Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="projectDetailsBody">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Modal -->
+    <div class="modal fade" id="logsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logsModalTitle">Build Logs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <pre id="logsModalBody" style="max-height: 70vh; white-space: pre-wrap; background:#111; color:#0f0; padding:12px; border-radius:6px;">Loading...</pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let authToken = localStorage.getItem('authToken');
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!authToken) {
+                // Redirect to login if no token
+                window.location.href = '/login';
+            } else {
+                loadDashboard();
+            }
+        });
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Update page title
+            document.getElementById('page-title').textContent = sectionName.charAt(0).toUpperCase() + sectionName.slice(1);
+            
+            // Load section data
+            switch(sectionName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'projects':
+                    loadProjects();
+                    break;
+                case 'builds':
+                    loadBuilds();
+                    break;
+                case 'deployments':
+                    loadDeployments();
+                    break;
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const projects = await response.json();
+                    document.getElementById('total-projects').textContent = projects.length;
+                    
+                    // Load recent builds
+                    loadRecentBuilds();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        async function loadRecentBuilds() {
+            try {
+                const response = await fetch('/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const projects = await response.json();
+                    let recentBuildsHtml = '';
+                    
+                    for (const project of projects.slice(0, 5)) {
+                        const buildsResponse = await fetch(`/api/projects/${project.id}/builds`, {
+                            headers: {
+                                'Authorization': `Bearer ${authToken}`
+                            }
+                        });
+                        
+                        if (buildsResponse.ok) {
+                            const builds = await buildsResponse.json();
+                            const recentBuild = builds[0];
+                            
+                            if (recentBuild) {
+                                const statusClass = `status-${recentBuild.status}`;
+                                const statusText = recentBuild.status.charAt(0).toUpperCase() + recentBuild.status.slice(1);
+                                
+                                recentBuildsHtml += `
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="build-status ${statusClass}"></span>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold">${project.name}</div>
+                                            <small class="text-muted">${recentBuild.branch} - ${new Date(recentBuild.started_at).toLocaleString()}</small>
+                                        </div>
+                                        <span class="badge bg-${recentBuild.status === 'success' ? 'success' : recentBuild.status === 'failed' ? 'danger' : 'warning'} status-badge">
+                                            ${statusText}
+                                        </span>
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+                    
+                    document.getElementById('recent-builds').innerHTML = recentBuildsHtml || '<p class="text-muted">No recent builds</p>';
+                }
+            } catch (error) {
+                console.error('Error loading recent builds:', error);
+                document.getElementById('recent-builds').innerHTML = '<p class="text-danger">Error loading builds</p>';
+            }
+        }
+
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const projects = await response.json();
+                    let projectsHtml = '';
+                    
+                    projects.forEach(project => {
+                        projectsHtml += `
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card project-card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">${project.name}</h5>
+                                        <p class="card-text">${project.description || 'No description'}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-code-branch me-1"></i>
+                                                ${project.environment_count} environments
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-hammer me-1"></i>
+                                                ${project.build_count} builds
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="btn-group w-100">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="viewProject(${project.id})">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button class="btn btn-outline-success btn-sm" onclick="triggerBuild(${project.id})">
+                                                <i class="fas fa-play"></i> Build
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    document.getElementById('projects-list').innerHTML = `
+                        <div class="row">
+                            ${projectsHtml || '<div class="col-12"><p class="text-muted text-center">No projects found</p></div>'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading projects:', error);
+                document.getElementById('projects-list').innerHTML = '<p class="text-danger">Error loading projects</p>';
+            }
+        }
+
+        async function loadBuilds() {
+            try {
+                const projectsResp = await fetch('/api/projects', { headers: { 'Authorization': `Bearer ${authToken}` } });
+                if (!projectsResp.ok) { document.getElementById('builds-list').innerHTML = '<p class="text-danger">Failed to load projects</p>'; return; }
+                const projects = await projectsResp.json();
+
+                let rows = '';
+                for (const p of projects) {
+                    const buildsResp = await fetch(`/api/projects/${p.id}/builds`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+                    if (!buildsResp.ok) continue;
+                    const builds = await buildsResp.json();
+                    for (const b of builds) {
+                        const statusClass = b.status === 'success' ? 'success' : (b.status === 'failed' ? 'danger' : 'warning');
+                        rows += `
+                            <tr>
+                                <td>${p.name}</td>
+                                <td>#${b.id}</td>
+                                <td>
+                                    <div><span class="badge bg-secondary text-uppercase">${b.branch || ''}</span></div>
+                                    <small class="text-muted">${(b.commit_hash || '').slice(0, 7)} ${(b.commit_message || '').split('\n')[0]||''}</small>
+                                    <div><small class="text-muted">${b.author_name || ''} ${b.author_email ? `&lt;${b.author_email}&gt;` : ''}</small></div>
+                                </td>
+                                <td><span class="badge bg-${statusClass} text-uppercase">${b.status}</span></td>
+                                <td>
+                                    <div>${b.started_at ? new Date(b.started_at).toLocaleString() : ''}</div>
+                                    <small class="text-muted">${b.completed_at ? ('→ ' + new Date(b.completed_at).toLocaleString()) : ''}</small>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="openLogsModal(${b.id})">
+                                        <i class="fas fa-file-alt"></i> Logs
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                document.getElementById('builds-list').innerHTML = `
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Project</th>
+                                            <th>Build</th>
+                                            <th>Branch • Commit • Author</th>
+                                            <th>Status</th>
+                                            <th>Time</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows || '<tr><td colspan="6" class="text-center text-muted">No builds</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+            } catch (e) {
+                document.getElementById('builds-list').innerHTML = '<p class="text-danger">Error loading builds</p>';
+            }
+        }
+
+        async function loadDeployments() {
+            try {
+                const projectsResp = await fetch('/api/projects', { headers: { 'Authorization': `Bearer ${authToken}` } });
+                if (!projectsResp.ok) { document.getElementById('deployments-list').innerHTML = '<p class="text-danger">Failed to load projects</p>'; return; }
+                const projects = await projectsResp.json();
+
+                let rows = '';
+                for (const p of projects) {
+                    const depResp = await fetch(`/api/projects/${p.id}/deployments`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+                    if (!depResp.ok) continue;
+                    const deployments = await depResp.json();
+                    for (const d of deployments) {
+                        const statusClass = d.status === 'success' ? 'success' : (d.status === 'failed' ? 'danger' : 'warning');
+                        rows += `
+                            <tr>
+                                <td>${p.name}</td>
+                                <td>#${d.build_id}</td>
+                                <td><span class="badge bg-secondary text-uppercase">${d.environment_name || ''}</span></td>
+                                <td><span class="badge bg-${statusClass} text-uppercase">${d.status}</span></td>
+                                <td>${d.deployed_at ? new Date(d.deployed_at).toLocaleString() : ''}</td>
+                                <td>${d.deployed_by_username || ''}</td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                document.getElementById('deployments-list').innerHTML = `
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Project</th><th>Build</th><th>Environment</th><th>Status</th><th>Deployed At</th><th>By</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows || '<tr><td colspan="6" class="text-center text-muted">No deployments</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+            } catch (e) {
+                document.getElementById('deployments-list').innerHTML = '<p class="text-danger">Error loading deployments</p>';
+            }
+        }
+
+        function openLogsModal(buildId) {
+            const modalEl = document.getElementById('logsModal');
+            const bodyEl = document.getElementById('logsModalBody');
+            const titleEl = document.getElementById('logsModalTitle');
+            titleEl.textContent = `Build #${buildId} Logs`;
+            bodyEl.textContent = 'Connecting...';
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            let ws;
+            try {
+                const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+                ws = new WebSocket(`${proto}://${location.host}/ws/builds/${buildId}/logs`);
+                ws.onmessage = (ev) => {
+                    bodyEl.textContent = ev.data || '';
+                    bodyEl.scrollTop = bodyEl.scrollHeight;
+                };
+                ws.onerror = () => { bodyEl.textContent = 'Failed to stream logs.'; };
+                ws.onclose = () => {};
+                modalEl.addEventListener('hidden.bs.modal', () => { try { ws && ws.close(); } catch(e){} });
+            } catch (e) {
+                bodyEl.textContent = 'Failed to open WebSocket.';
+            }
+        }
+
+        function showNewProjectModal() {
+            const modal = new bootstrap.Modal(document.getElementById('newProjectModal'));
+            modal.show();
+        }
+
+        async function createProject() {
+            const form = document.getElementById('newProjectForm');
+            const formData = new FormData(form);
+            
+            const projectData = {
+                name: document.getElementById('projectName').value,
+                description: document.getElementById('projectDescription').value,
+                repository_url: document.getElementById('repositoryUrl').value
+            };
+            
+            try {
+                let response;
+                if (document.getElementById('autoCreateRepo').checked && !projectData.repository_url) {
+                    // Auto-create GitHub repo
+                    response = await fetch('/api/projects/auto-create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify({ name: projectData.name, description: projectData.description, private: true })
+                    });
+                } else {
+                    // Create with provided URL
+                    response = await fetch('/api/projects', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify(projectData)
+                    });
+                }
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Project created successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('newProjectModal')).hide();
+                    form.reset();
+                    loadProjects();
+                } else {
+                    const error = await response.json();
+                    alert('Error creating project: ' + error.detail);
+                }
+            } catch (error) {
+                console.error('Error creating project:', error);
+                alert('Error creating project');
+            }
+        }
+
+        function refreshData() {
+            loadDashboard();
+        }
+
+        function refreshBuilds() {
+            loadBuilds();
+        }
+
+        function refreshDeployments() {
+            loadDeployments();
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = '/login';
+        }
+
+        async function viewProject(projectId) {
+            try {
+                const modal = new bootstrap.Modal(document.getElementById('projectDetailsModal'));
+                modal.show();
+
+                const response = await fetch(`/api/projects/${projectId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (!response.ok) {
+                    document.getElementById('projectDetailsBody').innerHTML = '<p class="text-danger">Failed to load project details.</p>';
+                    return;
+                }
+                const data = await response.json();
+
+                const environmentsHtml = (data.environments || []).map(env => `
+                    <tr>
+                        <td><span class="badge bg-secondary text-uppercase">${env.name}</span></td>
+                        <td>${env.status}</td>
+                        <td>${env.database_name}</td>
+                        <td class=\"text-end\">
+                            <button class=\"btn btn-sm btn-success\" onclick=\"deployLatest(${data.project.id}, '${env.name}')\">
+                                <i class=\"fas fa-rocket\"></i> Deploy latest
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                const recentHtml = (data.recent_builds || []).map(b => `
+                    <tr>
+                        <td>#${b.id}</td>
+                        <td>${b.branch}</td>
+                        <td><span class="badge bg-${b.status === 'success' ? 'success' : b.status === 'failed' ? 'danger' : 'warning'} text-uppercase">${b.status}</span></td>
+                        <td>${b.started_at ? new Date(b.started_at).toLocaleString() : ''}</td>
+                    </tr>
+                `).join('');
+
+                document.getElementById('projectDetailsBody').innerHTML = `
+                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">${data.project.name}</h5>
+                            <div class="text-muted">${data.project.description || ''}</div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-success" onclick="triggerBuild(${data.project.id})">
+                                <i class="fas fa-play"></i> Trigger build
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header">Environments</div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th><th>Status</th><th>Database</th><th class="text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>${environmentsHtml || '<tr><td colspan="4" class="text-center text-muted">No environments</td></tr>'}</tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header">Recent Builds</div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>ID</th><th>Branch</th><th>Status</th><th>Started</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>${recentHtml || '<tr><td colspan="4" class="text-center text-muted">No builds yet</td></tr>'}</tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                console.error(e);
+                document.getElementById('projectDetailsBody').innerHTML = '<p class="text-danger">Error loading project.</p>';
+            }
+        }
+
+        async function triggerBuild(projectId) {
+            try {
+                const branch = prompt('Enter branch to build', 'main');
+                if (!branch) return;
+                const resp = await fetch(`/api/projects/${projectId}/build`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ branch, environment: 'staging' })
+                });
+                if (resp.ok) {
+                    alert('Build triggered.');
+                    loadDashboard();
+                } else {
+                    const err = await resp.json().catch(() => ({}));
+                    alert('Failed to trigger build: ' + (err.detail || resp.statusText));
+                }
+            } catch (e) {
+                alert('Error triggering build');
+            }
+        }
+
+        async function deployLatest(projectId, environmentName) {
+            try {
+                const buildsResp = await fetch(`/api/projects/${projectId}/builds`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (!buildsResp.ok) { alert('Failed to load builds'); return; }
+                const builds = await buildsResp.json();
+                if (!builds.length) { alert('No builds to deploy'); return; }
+                const latest = builds[0];
+
+                const confirmDeploy = confirm(`Deploy build #${latest.id} (${latest.branch}) to ${environmentName}?`);
+                if (!confirmDeploy) return;
+
+                const resp = await fetch(`/api/projects/${projectId}/deploy`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ build_id: latest.id, environment: environmentName })
+                });
+                if (resp.ok) {
+                    alert('Deployment started.');
+                } else {
+                    const err = await resp.json().catch(() => ({}));
+                    alert('Failed to start deployment: ' + (err.detail || resp.statusText));
+                }
+            } catch (e) {
+                alert('Error starting deployment');
+            }
+        }
+    </script>
+</body>
+</html>

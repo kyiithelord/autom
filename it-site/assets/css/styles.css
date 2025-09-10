@@ -1,0 +1,6 @@
+.card{display:block;padding:1rem;border:1px solid rgba(15,23,42,.08);border-radius:.75rem;background:#fff;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 10px 20px rgba(2,6,23,.08);transform:translateY(-2px)}
+.card .link{display:inline-block;margin-top:.5rem;color:#4f46e5;font-weight:600}
+.quote{padding:1rem;border-left:4px solid #4f46e5;background:#fff;border-radius:.25rem}
+@media (prefers-color-scheme: dark){body{background:#0b1220;color:#e5e7eb}}
+

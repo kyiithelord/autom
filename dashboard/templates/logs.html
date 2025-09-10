@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Application Logs</h2>
+    <p>View and analyze Odoo application logs</p>
+  </div>
+  
+  <div class="log-controls">
+    <div class="log-filters">
+      <select class="log-filter">
+        <option value="all">All Logs</option>
+        <option value="error">Errors Only</option>
+        <option value="warning">Warnings</option>
+        <option value="info">Info</option>
+      </select>
+      <input type="text" placeholder="Search logs..." class="log-search">
+      <button class="btn secondary" onclick="refreshLogs()">Refresh</button>
+    </div>
+    <div class="log-actions">
+      <button class="btn secondary" onclick="downloadLogs()">Download</button>
+      <button class="btn secondary" onclick="clearLogs()">Clear</button>
+    </div>
+  </div>
+  
+  <div class="log-viewer">
+    <div class="log-entry">
+      <span class="log-timestamp">2025-09-09 15:30:45,123</span>
+      <span class="log-level error">ERROR</span>
+      <span class="log-module">odoo.addons.base.models.ir_cron</span>
+      <span class="log-message">Tried to poll an undefined table on database odoo</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-timestamp">2025-09-09 15:30:40,456</span>
+      <span class="log-level info">INFO</span>
+      <span class="log-module">odoo.service.server</span>
+      <span class="log-message">HTTP service (werkzeug) running on b241afe47d61:8069</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-timestamp">2025-09-09 15:30:35,789</span>
+      <span class="log-level info">INFO</span>
+      <span class="log-module">odoo.modules.loading</span>
+      <span class="log-message">init db</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-timestamp">2025-09-09 15:30:30,012</span>
+      <span class="log-level info">INFO</span>
+      <span class="log-module">odoo</span>
+      <span class="log-message">Odoo version 16.0-20250819</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-timestamp">2025-09-09 15:30:25,345</span>
+      <span class="log-level warning">WARNING</span>
+      <span class="log-module">odoo.addons.base.models.ir_cron</span>
+      <span class="log-message">Tried to poll an undefined table on database odoo</span>
+    </div>
+  </div>
+  
+  <div class="log-stats">
+    <div class="log-stat">
+      <span class="stat-label">Total Entries:</span>
+      <span class="stat-value">1,247</span>
+    </div>
+    <div class="log-stat">
+      <span class="stat-label">Errors:</span>
+      <span class="stat-value error">23</span>
+    </div>
+    <div class="log-stat">
+      <span class="stat-label">Warnings:</span>
+      <span class="stat-value warning">156</span>
+    </div>
+    <div class="log-stat">
+      <span class="stat-label">Last Updated:</span>
+      <span class="stat-value">Just now</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function refreshLogs() {
+  // In a real implementation, this would fetch fresh logs
+  alert('Logs refreshed!');
+}
+
+function downloadLogs() {
+  // In a real implementation, this would download log files
+  alert('Logs download started!');
+}
+
+function clearLogs() {
+  if (confirm('Are you sure you want to clear all logs?')) {
+    document.querySelector('.log-viewer').innerHTML = '<div class="log-entry"><span class="log-message">Logs cleared</span></div>';
+  }
+}
+</script>
+{% endblock %}

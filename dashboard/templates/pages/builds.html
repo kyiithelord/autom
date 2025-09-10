@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="content-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Builds</h2>
+      <button class="btn btn-outline-primary" id="btnTrigger">Trigger Build</button>
+    </div>
+    <div id="builds-table"></div>
+  </div>
+  {% include "partials/logs_modal.html" %}
+  <script>
+    async function loadBuildsPage() {
+      const token = localStorage.getItem('authToken');
+      if (!token) { window.location='/login'; return; }
+      const res = await fetch('/api/projects', { headers: { Authorization: `Bearer ${token}` }});
+      const projects = await res.json();
+      if (!projects.length) { document.getElementById('builds-table').innerHTML = '<p class="text-muted">No projects</p>'; return; }
+      const pid = projects[0].id;
+      const br = await fetch(`/api/projects/${pid}/builds`, { headers: { Authorization: `Bearer ${token}` }});
+      const builds = await br.json();
+      const rows = (builds||[]).map(b => `
+        <tr>
+          <td>#${b.id}</td>
+          <td><span class="badge bg-secondary">${b.branch}</span><br><small class="text-muted">${(b.commit_hash||'').slice(0,7)} ${(b.commit_message||'').split('\n')[0]}</small></small></td>
+          <td>${b.author_name||''}</td>
+          <td><span class="badge bg-${b.status==='success'?'success':b.status==='failed'?'danger':'warning'}">${b.status}</span></td>
+          <td>${b.started_at?new Date(b.started_at).toLocaleString():''}</td>
+          <td><button class="btn btn-sm btn-outline-secondary" onclick="openLogsModal(${b.id})">Logs</button></td>
+        </tr>`).join('');
+      document.getElementById('builds-table').innerHTML = `
+        <div class="card"><div class="card-body p-0"><div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>ID</th><th>Branch/Commit</th><th>Author</th><th>Status</th><th>Started</th><th></th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="6" class="text-center text-muted">No builds</td></tr>'}</tbody>
+          </table>
+        </div></div></div>`;
+
+      document.getElementById('btnTrigger').onclick = async () => {
+        const branch = prompt('Branch to build', 'main');
+        if (!branch) return;
+        const r = await fetch(`/api/projects/${pid}/build`, { method:'POST', headers: { 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ branch, environment:'staging' }) });
+        if (r.ok) { alert('Build triggered'); loadBuildsPage(); } else { alert('Failed'); }
+      };
+    }
+    document.addEventListener('DOMContentLoaded', loadBuildsPage);
+  </script>
+{% endblock %}
+

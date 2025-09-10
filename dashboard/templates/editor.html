@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Code Editor</h2>
+    <p>Edit your Odoo modules with VS Code in the browser</p>
+  </div>
+  
+  <div class="editor-actions">
+    <a href="{{ code_url }}" class="btn" target="_blank">Open Code Editor</a>
+    <button class="btn secondary" onclick="openNewEditor()">New Editor Window</button>
+  </div>
+  
+  <div class="editor-info">
+    <div class="info-card">
+      <h3>VS Code in Browser</h3>
+      <p>Full-featured code editor with:</p>
+      <ul>
+        <li>Syntax highlighting for Python, XML, JavaScript</li>
+        <li>IntelliSense and auto-completion</li>
+        <li>Git integration</li>
+        <li>Extensions support</li>
+        <li>Terminal integration</li>
+        <li>File explorer</li>
+      </ul>
+    </div>
+    
+    <div class="info-card">
+      <h3>Project Structure</h3>
+      <div class="file-tree">
+        <div class="folder">
+          📁 simple/
+          <div class="folder-content">
+            <div class="file">📄 __manifest__.py</div>
+            <div class="file">📄 __init__.py</div>
+            <div class="folder">
+              📁 models/
+              <div class="folder-content">
+                <div class="file">📄 __init__.py</div>
+              </div>
+            </div>
+            <div class="folder">
+              📁 tests/
+              <div class="folder-content">
+                <div class="file">📄 test_partner.py</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openNewEditor() {
+  window.open('{{ code_url }}', '_blank');
+}
+</script>
+{% endblock %}

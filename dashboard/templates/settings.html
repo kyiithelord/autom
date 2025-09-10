@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Project Settings</h2>
+    <p>Configure your Odoo project and environment settings</p>
+  </div>
+  
+  <div class="settings-sections">
+    <div class="settings-section">
+      <h3>General Settings</h3>
+      <div class="setting-item">
+        <label>Project Name</label>
+        <input type="text" value="simple" class="setting-input">
+      </div>
+      <div class="setting-item">
+        <label>Odoo Version</label>
+        <select class="setting-input">
+          <option value="16.0" selected>16.0</option>
+          <option value="15.0">15.0</option>
+          <option value="14.0">14.0</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label>Database Name</label>
+        <input type="text" value="odoo" class="setting-input">
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h3>Environment Variables</h3>
+      <div class="env-vars">
+        <div class="env-var">
+          <label>HOST</label>
+          <input type="text" value="db" class="setting-input">
+        </div>
+        <div class="env-var">
+          <label>USER</label>
+          <input type="text" value="odoo" class="setting-input">
+        </div>
+        <div class="env-var">
+          <label>PASSWORD</label>
+          <input type="password" value="odoo" class="setting-input">
+        </div>
+        <div class="env-var">
+          <label>PGDATABASE</label>
+          <input type="text" value="odoo" class="setting-input">
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h3>Services Configuration</h3>
+      <div class="service-config">
+        <div class="service-item">
+          <div class="service-info">
+            <div class="service-name">Odoo</div>
+            <div class="service-url">{{ odoo_url }}</div>
+          </div>
+          <div class="service-status">
+            <span class="status-badge running">Running</span>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-info">
+            <div class="service-name">PostgreSQL</div>
+            <div class="service-url">db:5432</div>
+          </div>
+          <div class="service-status">
+            <span class="status-badge running">Running</span>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-info">
+            <div class="service-name">MailHog</div>
+            <div class="service-url">{{ mailhog_url }}</div>
+          </div>
+          <div class="service-status">
+            <span class="status-badge running">Running</span>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-info">
+            <div class="service-name">Code Server</div>
+            <div class="service-url">{{ code_url }}</div>
+          </div>
+          <div class="service-status">
+            <span class="status-badge running">Running</span>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-info">
+            <div class="service-name">Web Shell</div>
+            <div class="service-url">{{ shell_url }}</div>
+          </div>
+          <div class="service-status">
+            <span class="status-badge running">Running</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h3>Danger Zone</h3>
+      <div class="danger-actions">
+        <button class="btn danger" onclick="resetProject()">Reset Project</button>
+        <button class="btn danger" onclick="deleteProject()">Delete Project</button>
+        <button class="btn secondary" onclick="exportConfig()">Export Configuration</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="settings-actions">
+    <button class="btn" onclick="saveSettings()">Save Settings</button>
+    <button class="btn secondary" onclick="resetSettings()">Reset to Defaults</button>
+  </div>
+</div>
+
+<script>
+function saveSettings() {
+  alert('Settings saved! This is a demo.');
+}
+
+function resetSettings() {
+  if (confirm('Reset all settings to defaults?')) {
+    alert('Settings reset! This is a demo.');
+  }
+}
+
+function resetProject() {
+  if (confirm('This will reset your entire project. Are you sure?')) {
+    alert('Project reset! This is a demo.');
+  }
+}
+
+function deleteProject() {
+  if (confirm('This will permanently delete your project. This action cannot be undone. Are you sure?')) {
+    alert('Project deleted! This is a demo.');
+  }
+}
+
+function exportConfig() {
+  alert('Configuration exported! This is a demo.');
+}
+</script>
+{% endblock %}

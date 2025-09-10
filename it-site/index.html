@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme IT - Networking & Development</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body class="font-[Inter] text-slate-800">
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur border-b">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="font-bold text-slate-900 text-lg">Acme IT</a>
+      <nav class="hidden md:flex gap-6 text-sm">
+        <a href="/about.html" class="hover:text-indigo-600">About</a>
+        <a href="/services/index.html" class="hover:text-indigo-600">Services</a>
+        <a href="/portfolio/index.html" class="hover:text-indigo-600">Portfolio</a>
+        <a href="/blog/index.html" class="hover:text-indigo-600">Blog</a>
+        <a href="/support.html" class="hover:text-indigo-600">Support</a>
+        <a href="/contact.html" class="hover:text-indigo-600 font-semibold">Contact</a>
+      </nav>
+      <div class="md:hidden">
+        <button id="mobileMenuBtn" class="p-2 rounded border">☰</button>
+      </div>
+      <a href="/contact.html" class="hidden md:inline-flex px-4 py-2 rounded bg-indigo-600 text-white text-sm font-semibold">Request Quote</a>
+    </div>
+    <div id="mobileMenu" class="md:hidden hidden border-t">
+      <div class="px-4 py-3 flex flex-col gap-3 text-sm">
+        <a href="/about.html">About</a>
+        <a href="/services/index.html">Services</a>
+        <a href="/portfolio/index.html">Portfolio</a>
+        <a href="/blog/index.html">Blog</a>
+        <a href="/support.html">Support</a>
+        <a href="/contact.html" class="font-semibold">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="bg-gradient-to-br from-slate-50 to-indigo-50 border-b">
+      <div class="max-w-6xl mx-auto px-4 py-24 grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h1 class="text-3xl md:text-5xl font-extrabold leading-tight text-slate-900">
+            Reliable Networking + Modern Software, Built for Business
+          </h1>
+          <p class="mt-4 text-slate-600 text-lg">From secure networks to custom apps—design, deploy, support.</p>
+          <div class="mt-8 flex gap-3">
+            <a href="/contact.html" class="px-5 py-3 rounded bg-indigo-600 text-white font-semibold">Request a Quote</a>
+            <a href="#" class="px-5 py-3 rounded border font-semibold" id="chatNowBtn">Chat Now</a>
+          </div>
+          <div class="mt-8 flex items-center gap-6 opacity-80">
+            <img src="https://dummyimage.com/100x28/ddd/555&text=Cisco" alt="Cisco" class="h-6">
+            <img src="https://dummyimage.com/100x28/ddd/555&text=AWS" alt="AWS" class="h-6">
+            <img src="https://dummyimage.com/100x28/ddd/555&text=Microsoft" alt="Microsoft" class="h-6">
+          </div>
+        </div>
+        <div class="relative">
+          <img class="rounded-xl shadow-lg" src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1600&auto=format&fit=crop" alt="Networking & Development">
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 py-16">
+      <h2 class="text-2xl font-bold">Our Services</h2>
+      <p class="text-slate-600 mt-2">Secure networks, scalable software, and responsive support.</p>
+      <div class="grid md:grid-cols-3 gap-6 mt-8">
+        <a href="/services/networking.html" class="card">
+          <h3 class="font-semibold text-lg">Networking Services</h3>
+          <p class="text-slate-600 mt-1">Setup & configuration, security & monitoring, VPN & remote access.</p>
+          <span class="link">Explore →</span>
+        </a>
+        <a href="/services/development.html" class="card">
+          <h3 class="font-semibold text-lg">Software Development</h3>
+          <p class="text-slate-600 mt-1">Web/mobile apps, ERP/CRM (Odoo), API & automation, SaaS.</p>
+          <span class="link">Explore →</span>
+        </a>
+        <a href="/services/support.html" class="card">
+          <h3 class="font-semibold text-lg">IT Support & Maintenance</h3>
+          <p class="text-slate-600 mt-1">Helpdesk & live chat, remote troubleshooting, monitoring & SLAs.</p>
+          <span class="link">Explore →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 border-y">
+      <div class="max-w-6xl mx-auto px-4 py-16 grid md:grid-cols-3 gap-8">
+        <div>
+          <h3 class="text-xl font-bold">What clients say</h3>
+          <p class="text-slate-600">Real outcomes from real projects.</p>
+        </div>
+        <div class="md:col-span-2 grid gap-6">
+          <blockquote class="quote">“Acme brought our uptime from 96% to 99.99% and cut deployment time by 70%.” <span>— CTO, Fintech</span></blockquote>
+          <blockquote class="quote">“Their helpdesk resolves issues in under 15 minutes on average.” <span>— COO, Retail</span></blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 py-16">
+      <div class="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 p-8 text-white flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 class="text-2xl font-bold">Ready to modernize your IT?</h3>
+          <p class="opacity-90 mt-1">Book a free 30‑minute consultation with our architects.</p>
+        </div>
+        <a href="/contact.html" class="mt-4 md:mt-0 px-5 py-3 rounded bg-white/10 border border-white/30 font-semibold">Book a Call</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t">
+    <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-slate-600 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <p>© <span id="year"></span> Acme IT. All rights reserved.</p>
+      <div class="flex gap-4">
+        <a href="/support.html">Support</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Crisp Live Chat (replace YOUR_CRISP_WEBSITE_ID) -->
+  <script type="text/javascript">(function(){
+    window.$crisp=[];window.CRISP_WEBSITE_ID="YOUR_CRISP_WEBSITE_ID"; // TODO: replace
+    var d=document,s=d.createElement("script");
+    s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);
+  })();</script>
+
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>
+
+

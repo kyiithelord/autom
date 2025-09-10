@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Mail Interface</h2>
+    <p>View and manage outgoing emails from your Odoo instance</p>
+  </div>
+  
+  <div class="mail-actions">
+    <a href="{{ mailhog_url }}" class="btn" target="_blank">Open MailHog Interface</a>
+    <button class="btn secondary" onclick="refreshMails()">Refresh</button>
+  </div>
+  
+  <div class="mail-stats">
+    <div class="stat-card">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Total Emails</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Sent Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Failed</div>
+    </div>
+  </div>
+  
+  <div class="mail-list">
+    <div class="mail-item">
+      <div class="mail-icon">📧</div>
+      <div class="mail-content">
+        <div class="mail-subject">No emails yet</div>
+        <div class="mail-preview">Send a test email from Odoo to see it here</div>
+      </div>
+      <div class="mail-time">-</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function refreshMails() {
+  // In a real implementation, this would fetch mail data
+  alert('Mail data refreshed!');
+}
+</script>
+{% endblock %}

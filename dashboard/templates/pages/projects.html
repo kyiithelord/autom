@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="content-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Projects</h2>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" onclick="showNewProjectModal()">New Project</button>
+      </div>
+    </div>
+    <div id="projects-list"></div>
+  </div>
+  {% include "partials/logs_modal.html" %}
+  <script>
+    async function loadProjectsPage() {
+      const token = localStorage.getItem('authToken');
+      if (!token) { window.location='/login'; return; }
+      try {
+        const res = await fetch('/api/projects', { headers: { Authorization: `Bearer ${token}` }});
+        const projects = await res.json();
+        if (!projects.length) { document.getElementById('projects-list').innerHTML = '<p class="text-muted">No projects found</p>'; return; }
+
+        const html = await Promise.all(projects.map(async (p) => {
+          // Fetch branch groups
+          let groups = { production: [], staging: [], development: [] };
+          try {
+            const br = await fetch(`/api/projects/${p.id}/branches`, { headers: { Authorization: `Bearer ${token}` }});
+            if (br.ok) groups = await br.json();
+          } catch(_) {}
+
+          function renderGroup(title, items) {
+            const rows = (items||[]).map(env => `
+              <tr>
+                <td style="width:18%"><span class="badge bg-secondary text-uppercase">${env.name}</span></td>
+                <td style="width:18%"><span class="badge ${env.healthy?'bg-success':'bg-danger'}">${env.healthy?'running':'stopped'}</span></td>
+                <td class="text-muted">${env.odoo_version||''}</td>
+                <td class="text-end" style="width:42%">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-success" onclick="deployLatest(${p.id}, '${env.name}')">Deploy</button>
+                    <button class="btn btn-outline-primary" onclick="rebuildBranch(${p.id}, '${env.name}')">Rebuild</button>
+                    <button class="btn btn-outline-warning" onclick="snapshotEnv(${p.id}, '${env.name}')">Snapshot</button>
+                    <button class="btn btn-outline-danger" onclick="deleteBranch(${p.id}, '${env.name}')">Delete</button>
+                  </div>
+                </td>
+              </tr>`).join('');
+            return `
+              <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <div>${title}</div>
+                  <div class="d-flex gap-2">
+                    ${title==='Development' ? `<button class=\"btn btn-sm btn-primary\" onclick=\"createBranch(${p.id})\">Add branch</button>` : ''}
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table mb-0">
+                      <thead><tr><th>Branch</th><th>Status</th><th>Info</th><th class="text-end">Actions</th></tr></thead>
+                      <tbody>${rows || '<tr><td colspan="4" class="text-center text-muted">No branches</td></tr>'}</tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>`;
+          }
+
+          return `
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div>
+                    <div class="fw-bold">${p.name}</div>
+                    <div class="text-muted small">${p.repository_url||''}</div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" href="/builds">Builds</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="/deployments">Deployments</a>
+                  </div>
+                </div>
+                ${renderGroup('Production', groups.production)}
+                ${renderGroup('Staging', groups.staging)}
+                ${renderGroup('Development', groups.development)}
+              </div>
+            </div>`;
+        }));
+
+        document.getElementById('projects-list').innerHTML = html.join('');
+      } catch(e) {
+        document.getElementById('projects-list').innerHTML = '<p class="text-danger">Failed to load projects</p>';
+      }
+    }
+
+    async function createBranch(projectId) {
+      const token = localStorage.getItem('authToken');
+      const name = prompt('New branch/environment name', 'feature-x');
+      if (!name) return;
+      const r = await fetch(`/api/projects/${projectId}/branches`, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ name }) });
+      if (r.ok) { await loadProjectsPage(); } else { const e=await r.json().catch(()=>({detail:'Failed'})); alert(e.detail||'Failed'); }
+    }
+    async function rebuildBranch(projectId, branch) {
+      const token = localStorage.getItem('authToken');
+      const r = await fetch(`/api/projects/${projectId}/build`, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ branch, environment:'staging' }) });
+      if (!r.ok) { const e=await r.json().catch(()=>({detail:'Failed'})); alert(e.detail||'Failed'); }
+      else alert('Build triggered');
+    }
+    async function deployLatest(projectId, envName) {
+      try {
+        const token = localStorage.getItem('authToken');
+        const br = await fetch(`/api/projects/${projectId}/builds`, { headers: { Authorization: `Bearer ${token}` }});
+        if (!br.ok) { const e=await br.json().catch(()=>({detail:'Failed to load builds'})); alert(e.detail||'Failed to load builds'); return; }
+        const builds = await br.json();
+        const latest = (builds||[]).find(b => b.status === 'success');
+        if (!latest) { alert('No successful builds found to deploy'); return; }
+        const resp = await fetch(`/api/projects/${projectId}/deploy`, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` },
+          body: JSON.stringify({ build_id: latest.id, environment: envName })
+        });
+        if (resp.ok) { alert('Deployment started'); }
+        else { const e=await resp.json().catch(()=>({detail:'Deployment failed'})); alert(e.detail||'Deployment failed'); }
+      } catch (e) {
+        alert('Deployment error');
+      }
+    }
+    async function showNewProjectModal() {
+      const token = localStorage.getItem('authToken');
+      const name = prompt('Project name', 'demo');
+      if (!name) return;
+      const repository_url = prompt('Repository URL (https://...)', 'https://github.com/example/demo-odoo-project.git');
+      if (!repository_url) return;
+      const description = prompt('Description (optional)', '') || '';
+      const r = await fetch('/api/projects', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` },
+        body: JSON.stringify({ name, description, repository_url })
+      });
+      if (r.ok) { await loadProjectsPage(); }
+      else { const e=await r.json().catch(()=>({detail:'Failed to create project'})); alert(e.detail||'Failed to create project'); }
+    }
+    async function deleteBranch(projectId, branch) {
+      const token = localStorage.getItem('authToken');
+      if (!confirm(`Delete branch/environment ${branch}?`)) return;
+      const r = await fetch(`/api/projects/${projectId}/branches/${encodeURIComponent(branch)}`, { method:'DELETE', headers:{ Authorization:`Bearer ${token}` }});
+      if (r.ok) { await loadProjectsPage(); } else { const e=await r.json().catch(()=>({detail:'Failed'})); alert(e.detail||'Failed'); }
+    }
+    async function snapshotEnv(projectId, env) {
+      const token = localStorage.getItem('authToken');
+      const r = await fetch(`/api/projects/${projectId}/snapshots`, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: JSON.stringify({ environment: env }) });
+      if (r.ok) { const d = await r.json(); alert('Snapshot created: #' + d.backup_id); } else { const e=await r.json().catch(()=>({detail:'Failed'})); alert(e.detail||'Failed'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProjectsPage);
+    window.createBranch = createBranch;
+    window.rebuildBranch = rebuildBranch;
+    window.deleteBranch = deleteBranch;
+    window.snapshotEnv = snapshotEnv;
+    window.showNewProjectModal = showNewProjectModal;
+    window.deployLatest = deployLatest;
+  </script>
+{% endblock %}
+

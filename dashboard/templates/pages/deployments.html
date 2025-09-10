@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="content-body">
+    <h2>Deployments</h2>
+    <div id="deployments-table"></div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function(){
+      const token = localStorage.getItem('authToken');
+      if (!token) { window.location='/login'; return; }
+      const res = await fetch('/api/projects', { headers: { Authorization: `Bearer ${token}` }});
+      const projects = await res.json();
+      if (!projects.length) { document.getElementById('deployments-table').innerHTML='<p class="text-muted">No projects</p>'; return; }
+      const pid = projects[0].id;
+      const dr = await fetch(`/api/projects/${pid}/deployments`, { headers: { Authorization: `Bearer ${token}` }});
+      const items = await dr.json();
+      const rows = (items||[]).map(d => `
+        <tr>
+          <td>#${d.build_id}</td>
+          <td><span class="badge bg-secondary">${d.environment_name||''}</span></td>
+          <td><span class="badge bg-${d.status==='success'?'success':d.status==='failed'?'danger':'warning'}">${d.status}</span></td>
+          <td>${d.deployed_at?new Date(d.deployed_at).toLocaleString():''}</td>
+          <td>${d.deployed_by_username||''}</td>
+        </tr>`).join('');
+      document.getElementById('deployments-table').innerHTML = `
+        <div class="card"><div class="card-body p-0"><div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Build</th><th>Environment</th><th>Status</th><th>Deployed At</th><th>By</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5" class="text-center text-muted">No deployments</td></tr>'}</tbody>
+          </table>
+        </div></div></div>`;
+    });
+  </script>
+{% endblock %}
+

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Module Upgrade</h2>
+    <p>Upgrade Odoo modules and manage dependencies</p>
+  </div>
+  
+  <div class="upgrade-actions">
+    <button class="btn" onclick="upgradeAll()">Upgrade All Modules</button>
+    <button class="btn secondary" onclick="checkUpdates()">Check for Updates</button>
+    <button class="btn secondary" onclick="backupBeforeUpgrade()">Create Backup</button>
+  </div>
+  
+  <div class="upgrade-modules">
+    <h3>Available Modules</h3>
+    <div class="module-list">
+      <div class="module-item">
+        <div class="module-info">
+          <div class="module-name">base</div>
+          <div class="module-version">16.0.1.0.0</div>
+        </div>
+        <div class="module-status">
+          <span class="status-badge installed">Installed</span>
+        </div>
+        <div class="module-actions">
+          <button class="btn small" onclick="upgradeModule('base')">Upgrade</button>
+        </div>
+      </div>
+      
+      <div class="module-item">
+        <div class="module-info">
+          <div class="module-name">web</div>
+          <div class="module-version">16.0.1.0.0</div>
+        </div>
+        <div class="module-status">
+          <span class="status-badge installed">Installed</span>
+        </div>
+        <div class="module-actions">
+          <button class="btn small" onclick="upgradeModule('web')">Upgrade</button>
+        </div>
+      </div>
+      
+      <div class="module-item">
+        <div class="module-info">
+          <div class="module-name">simple</div>
+          <div class="module-version">1.0.0</div>
+        </div>
+        <div class="module-status">
+          <span class="status-badge installed">Installed</span>
+        </div>
+        <div class="module-actions">
+          <button class="btn small" onclick="upgradeModule('simple')">Upgrade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="upgrade-history">
+    <h3>Upgrade History</h3>
+    <div class="history-list">
+      <div class="history-item">
+        <div class="history-time">2025-09-09 15:30</div>
+        <div class="history-action">Module 'base' upgraded to 16.0.1.0.0</div>
+        <div class="history-status success">Success</div>
+      </div>
+      <div class="history-item">
+        <div class="history-time">2025-09-09 15:25</div>
+        <div class="history-action">Module 'web' upgraded to 16.0.1.0.0</div>
+        <div class="history-status success">Success</div>
+      </div>
+      <div class="history-item">
+        <div class="history-time">2025-09-09 15:20</div>
+        <div class="history-action">Initial module installation</div>
+        <div class="history-status success">Success</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="upgrade-warnings">
+    <h3>Important Notes</h3>
+    <ul>
+      <li>Always backup your database before upgrading</li>
+      <li>Test upgrades in a staging environment first</li>
+      <li>Some modules may require manual intervention</li>
+      <li>Custom modules may need code updates for compatibility</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function upgradeAll() {
+  if (confirm('Are you sure you want to upgrade all modules? This may take several minutes.')) {
+    alert('Upgrade process started! This is a demo - no actual upgrade will occur.');
+  }
+}
+
+function checkUpdates() {
+  alert('Checking for updates... This is a demo.');
+}
+
+function backupBeforeUpgrade() {
+  alert('Creating backup... This is a demo.');
+}
+
+function upgradeModule(moduleName) {
+  if (confirm(`Upgrade module '${moduleName}'?`)) {
+    alert(`Upgrading ${moduleName}... This is a demo.`);
+  }
+}
+</script>
+{% endblock %}

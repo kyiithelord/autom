@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="screen-container">
+  <div class="screen-header">
+    <h2>Web Shell</h2>
+    <p>Access your Odoo instance via web terminal</p>
+  </div>
+  
+  <div class="shell-actions">
+    <a href="{{ shell_url }}" class="btn" target="_blank">Open Web Shell</a>
+    <button class="btn secondary" onclick="openNewShell()">New Shell Session</button>
+  </div>
+  
+  <div class="shell-info">
+    <div class="info-card">
+      <h3>Shell Access</h3>
+      <p>Click "Open Web Shell" to access the terminal interface where you can:</p>
+      <ul>
+        <li>Run Odoo commands (odoo-bin, odoo, etc.)</li>
+        <li>Manage files and directories</li>
+        <li>Check logs and system status</li>
+        <li>Install Python packages</li>
+        <li>Debug and troubleshoot</li>
+      </ul>
+    </div>
+    
+    <div class="info-card">
+      <h3>Quick Commands</h3>
+      <div class="command-list">
+        <div class="command-item">
+          <code>odoo-bin --version</code>
+          <span>Check Odoo version</span>
+        </div>
+        <div class="command-item">
+          <code>ps aux | grep odoo</code>
+          <span>Check running processes</span>
+        </div>
+        <div class="command-item">
+          <code>tail -f /var/log/odoo/odoo.log</code>
+          <span>View live logs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openNewShell() {
+  window.open('{{ shell_url }}', '_blank');
+}
+</script>
+{% endblock %}

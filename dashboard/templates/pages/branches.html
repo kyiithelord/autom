@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="content-body">
+    <h2>Branches</h2>
+    <div class="row">
+      <div class="col-md-4">
+        {% include "partials/branches_sidebar.html" %}
+      </div>
+      <div class="col-md-8">
+        <div class="alert alert-info">Select a branch to view actions here.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function(){
+      const token = localStorage.getItem('authToken');
+      if (!token) { window.location='/login'; return; }
+      const r = await fetch('/api/projects', { headers: { Authorization: `Bearer ${token}` }});
+      const projects = await r.json();
+      if (projects.length && window.loadBranches) window.loadBranches(projects[0].id);
+    });
+  </script>
+{% endblock %}
+
